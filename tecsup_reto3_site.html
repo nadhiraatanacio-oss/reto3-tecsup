@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RETO 3 — Medición de Satisfacción al Instante | Tecsup C24</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0B1929;
+    --navy-mid: #122040;
+    --navy-light: #1A3055;
+    --accent: #00D4FF;
+    --accent2: #FF6B35;
+    --accent3: #7EFF8A;
+    --white: #F0F4F8;
+    --muted: #8BAAC4;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(0,212,255,0.15);
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BG ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(11,25,41,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,212,255,0.12);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-badge {
+    background: var(--accent);
+    color: var(--navy);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  .nav-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    color: var(--white);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    display: block;
+    padding: 8px 18px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    border-radius: 6px;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  /* ── HERO ── */
+  #home {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 2rem 80px;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-eyebrow::before,
+  .hero-eyebrow::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 40px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 10vw, 110px);
+    line-height: 0.92;
+    letter-spacing: 0.03em;
+    color: var(--white);
+    margin-bottom: 0.4em;
+  }
+
+  .hero-title span {
+    color: var(--accent);
+  }
+
+  .hero-subtitle {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 3rem;
+    font-weight: 300;
+  }
+
+  .hero-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 3.5rem;
+  }
+
+  .chip {
+    padding: 6px 16px;
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 100px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .chip.highlight {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 540px;
+    width: 100%;
+  }
+
+  .stat-box {
+    background: var(--navy);
+    padding: 1.5rem 1rem;
+    text-align: center;
+  }
+
+  .stat-box .num {
+    font-family: var(--font-display);
+    font-size: 40px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-box .label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.12em;
+    animation: bounce 2s infinite;
+  }
+
+  .hero-scroll .arrow {
+    width: 1px;
+    height: 32px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ── SECTIONS SHARED ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    margin-bottom: 60px;
+  }
+
+  .section-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .section-tag::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 60px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  .section-tag.orange { color: var(--accent2); }
+  .section-tag.orange::after { background: var(--accent2); }
+  .section-tag.green { color: var(--accent3); }
+  .section-tag.green::after { background: var(--accent3); }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+
+  .section-desc {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 600px;
+    margin-top: 1rem;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    border: none;
+    border-top: 1px solid rgba(0,212,255,0.08);
+    margin: 0;
+  }
+
+  /* ── BRAINSTORMING ── */
+  #ideas .ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .idea-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .idea-card:hover {
+    border-color: rgba(0,212,255,0.4);
+    transform: translateY(-2px);
+  }
+
+  .idea-number {
+    font-family: var(--font-display);
+    font-size: 48px;
+    line-height: 1;
+    color: rgba(0,212,255,0.12);
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+  }
+
+  .idea-cat {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .idea-card h3 {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+    color: var(--white);
+  }
+
+  .idea-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .idea-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+  }
+
+  .idea-tag.selected {
+    background: rgba(255,107,53,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(255,107,53,0.3);
+  }
+
+  .idea-tag.alt {
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.2);
+  }
+
+  /* ── POV CALLOUT ── */
+  .pov-box {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .pov-box .pov-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .pov-box p {
+    font-size: 15px;
+    color: var(--white);
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  /* ── SCAMPER ── */
+  #scamper {
+    background: rgba(255,107,53,0.02);
+  }
+
+  .scamper-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .scamper-grid { grid-template-columns: 1fr; }
+  }
+
+  .scamper-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,107,53,0.15);
+    border-radius: 12px;
+    padding: 1.75rem;
+    transition: border-color 0.2s;
+  }
+
+  .scamper-card:hover {
+    border-color: rgba(255,107,53,0.4);
+  }
+
+  .scamper-letter {
+    font-family: var(--font-display);
+    font-size: 56px;
+    line-height: 1;
+    color: var(--accent2);
+    opacity: 0.8;
+    margin-bottom: 0.25rem;
+  }
+
+  .scamper-word {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: rgba(255,107,53,0.6);
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+
+  .scamper-card h3 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+
+  .scamper-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ── CONCEPT SHEET ── */
+  #concepto {
+    background: rgba(126,255,138,0.02);
+  }
+
+  .concept-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .concept-layout { grid-template-columns: 1fr; }
+  }
+
+  .concept-mockup {
+    background: var(--navy-mid);
+    border: 1px solid rgba(126,255,138,0.2);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+  }
+
+  .device-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: rgba(126,255,138,0.5);
+    margin-bottom: 1.5rem;
+  }
+
+  .device-frame {
+    background: var(--navy-light);
+    border-radius: 12px;
+    border: 1px solid rgba(126,255,138,0.12);
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+
+  .device-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 0.1em;
+    color: var(--accent3);
+    margin-bottom: 1.5rem;
+  }
+
+  .buttons-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hw-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    border: 2px solid;
+    cursor: default;
+  }
+
+  .hw-btn.muy-malo {
+    background: rgba(163,45,45,0.2);
+    border-color: rgba(163,45,45,0.6);
+  }
+
+  .hw-btn.malo {
+    background: rgba(186,117,23,0.2);
+    border-color: rgba(186,117,23,0.6);
+  }
+
+  .hw-btn.regular {
+    background: rgba(99,153,34,0.2);
+    border-color: rgba(99,153,34,0.6);
+  }
+
+  .hw-btn.bueno {
+    background: rgba(56,138,221,0.2);
+    border-color: rgba(56,138,221,0.6);
+  }
+
+  .hw-btn.excelente {
+    background: rgba(0,212,255,0.15);
+    border-color: var(--accent);
+  }
+
+  .device-caption {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .concept-info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .info-block {
+    background: var(--card-bg);
+    border: 1px solid rgba(126,255,138,0.1);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .info-block h4 {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--accent3);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .info-block p,
+  .info-block ul {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .info-block ul {
+    padding-left: 1.1rem;
+  }
+
+  .info-block ul li {
+    margin-bottom: 4px;
+  }
+
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 0.5rem;
+  }
+
+  .tech-pill {
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    background: rgba(126,255,138,0.08);
+    color: var(--accent3);
+    border: 1px solid rgba(126,255,138,0.2);
+  }
+
+  .concept-full {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 680px) {
+    .concept-full { grid-template-columns: 1fr; }
+  }
+
+  .phase-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(126,255,138,0.1);
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+
+  .phase-num {
+    font-family: var(--font-display);
+    font-size: 36px;
+    color: rgba(126,255,138,0.2);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .phase-card h4 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .phase-card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 3rem 2rem 4rem;
+    border-top: 1px solid rgba(0,212,255,0.06);
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.12);
+    margin-bottom: 1rem;
+  }
+
+  footer p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.2);
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── GLOW ORBS ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .orb1 {
+    width: 400px;
+    height: 400px;
+    background: rgba(0,212,255,0.05);
+    top: -100px;
+    right: -100px;
+  }
+
+  .orb2 {
+    width: 300px;
+    height: 300px;
+    background: rgba(255,107,53,0.04);
+    bottom: 200px;
+    left: -80px;
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span class="nav-badge">C24</span>
+    <span class="nav-title">RETO 3</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#home">Inicio</a></li>
+    <li><a href="#ideas">Ideas</a></li>
+    <li><a href="#scamper">SCAMPER</a></li>
+    <li><a href="#concepto">Lámina Concepto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="home">
+  <div class="hero-eyebrow">Diseño y Desarrollo de Software · Tecsup Lima · 2024</div>
+  <h1 class="hero-title">MEDICIÓN<br/>DE <span>SATISFACCIÓN</span><br/>AL INSTANTE</h1>
+  <p class="hero-subtitle">Un dispositivo físico de retroalimentación anónima e inmediata para los servicios higiénicos del campus Tecsup.</p>
+
+  <div class="hero-chips">
+    <span class="chip">Design Thinking</span>
+    <span class="chip">Arduino</span>
+    <span class="chip">Tinkercad</span>
+    <span class="chip highlight">Prototipo Funcional</span>
+    <span class="chip">Base de Datos</span>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-box">
+      <div class="num">50%</div>
+      <div class="label">Experiencias negativas</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">0</div>
+      <div class="label">Reportes formales</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">&lt;5s</div>
+      <div class="label">Meta de interacción</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    SCROLL
+    <div class="arrow"></div>
+  </div>
+</div>
+
+<hr class="section-divider" />
+
+<!-- IDEAS / BRAINSTORMING -->
+<section id="ideas">
+  <div class="section-header">
+    <div class="section-tag">01 — Brainstorming</div>
+    <h2 class="section-title">IDEAS GENERADAS</h2>
+    <p class="section-desc">A partir del POV definido, se generaron ideas que responden a la necesidad de un canal anónimo, rápido y sin fricción para capturar la experiencia del estudiante.</p>
+  </div>
+
+  <div class="pov-box">
+    <div class="pov-label">POV — Point of View</div>
+    <p>"¿Cómo podríamos implementar un mecanismo de reporte inmediato y anónimo a la salida de los servicios higiénicos de Tecsup para que los estudiantes puedan expresar su experiencia en menos de cinco segundos?"</p>
+  </div>
+
+  <div class="ideas-grid">
+    <div class="idea-card">
+      <div class="idea-number">01</div>
+      <div class="idea-cat">Hardware físico</div>
+      <h3>Dispositivo con botones físicos</h3>
+      <p>Panel con 5 botones de colores (😡 → 😄) instalado en la pared junto a la salida del baño. Un toque anónimo, sin pantalla, sin registro de identidad.</p>
+      <span class="idea-tag selected">✓ Solución elegida</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-number">02</div>
+      <div class="idea-cat">QR + Móvil</div>
+      <h3>Código QR en la puerta</h3>
+      <p>El estudiante escanea un código QR con su celular y responde una encuesta de un ítem. Accesible pero dependiente del teléfono y datos móviles.</p>
+      <span class="idea-tag alt">Alternativa</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-number">03</div>
+      <div class="idea-cat">Sensor pasivo</div>
+      <h3>Sensor de movimiento + contador</h3>
+      <p>Cuenta el tráfico de usuarios por hora para anticipar picos de uso. No mide satisfacción, pero permite gestión proactiva del personal de limpieza.</p>
+      <span class="idea-tag alt">Complementario</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-number">04</div>
+      <div class="idea-cat">App institucional</div>
+      <h3>Módulo en app de Tecsup</h3>
+      <p>Integrar un botón de reporte en la app oficial de la institución. Alta fricción: el usuario debe abrir la app, navegar y reportar. Poco viable para el contexto.</p>
+      <span class="idea-tag alt">Descartada</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-number">05</div>
+      <div class="idea-cat">Interacción vocal</div>
+      <h3>Panel con indicador de LEDs</h3>
+      <p>El dispositivo muestra en tiempo real con LEDs el nivel de satisfacción acumulado del día, generando visibilidad pública del estado del servicio.</p>
+      <span class="idea-tag alt">Mejora futura</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-number">06</div>
+      <div class="idea-cat">Dashboard</div>
+      <h3>Panel de control web en tiempo real</h3>
+      <p>Interfaz web para el supervisor de limpieza que muestra alertas automáticas cuando la satisfacción cae por debajo del umbral crítico en un servicio.</p>
+      <span class="idea-tag selected">✓ Parte del sistema</span>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- SCAMPER -->
+<section id="scamper">
+  <div class="section-header">
+    <div class="section-tag orange">02 — Ideación</div>
+    <h2 class="section-title">SCAMPER</h2>
+    <p class="section-desc">Aplicado sobre la solución elegida: dispositivo físico con botones para medir satisfacción en tiempo real a la salida de los servicios higiénicos.</p>
+  </div>
+
+  <div class="scamper-grid">
+
+    <div class="scamper-card">
+      <div class="scamper-letter">S</div>
+      <div class="scamper-word">Sustituir</div>
+      <h3>Reemplazar el formulario verbal</h3>
+      <p>Sustituimos el proceso de "buscar a alguien para reportar" o "escribir una queja" por un único toque en un botón físico instalado en la pared. Se elimina toda fricción verbal y de desplazamiento.</p>
+    </div>
+
+    <div class="scamper-card">
+      <div class="scamper-letter">C</div>
+      <div class="scamper-word">Combinar</div>
+      <h3>Hardware + software + gestión</h3>
+      <p>Combinamos un dispositivo físico Arduino con una base de datos centralizada y un panel de control web, integrando la captura de datos, el almacenamiento y la visualización en un único flujo operativo.</p>
+    </div>
+
+    <div class="scamper-card">
+      <div class="scamper-letter">A</div>
+      <div class="scamper-word">Adaptar</div>
+      <h3>Modelo de aeropuertos y centros comerciales</h3>
+      <p>Adaptamos el sistema de feedback de satisfacción al vuelo ya probado en aeropuertos como Heathrow o centros comerciales al contexto educativo de Tecsup, ajustando ergonomía, escala y conectividad.</p>
+    </div>
+
+    <div class="scamper-card">
+      <div class="scamper-letter">M</div>
+      <div class="scamper-word">Modificar / Magnificar</div>
+      <h3>Ampliar el alcance del dato</h3>
+      <p>El dato de satisfacción no solo cuenta votos: también registra fecha, hora y ubicación exacta del servicio. Esto permite construir patrones temporales y mapas de calor para decisiones de mantenimiento.</p>
+    </div>
+
+    <div class="scamper-card">
+      <div class="scamper-letter">P</div>
+      <div class="scamper-word">Poner a otro uso</div>
+      <h3>Replicable en otros puntos del campus</h3>
+      <p>El mismo dispositivo puede adaptarse para medir satisfacción en cafetería, biblioteca, laboratorios y aulas. Un sistema estándar y modular que funciona como infraestructura de feedback institucional.</p>
+    </div>
+
+    <div class="scamper-card">
+      <div class="scamper-letter">E</div>
+      <div class="scamper-word">Eliminar</div>
+      <h3>Quitar todo lo que genere fricción</h3>
+      <p>Eliminamos: la necesidad de identificarse, el uso del teléfono, el tiempo de espera, el acceso a internet y cualquier paso adicional. El sistema funciona con un solo gesto físico en menos de 5 segundos.</p>
+    </div>
+
+    <div class="scamper-card" style="grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: start;">
+      <div>
+        <div class="scamper-letter">R</div>
+        <div class="scamper-word">Reorganizar / Revertir</div>
+      </div>
+      <div>
+        <h3>Invertir el flujo de información</h3>
+        <p>En el modelo actual, el problema tiene que llegar al supervisor (reactivo). Con este sistema, el dato llega al supervisor antes de que el problema escale. La información fluye del usuario → sistema → gestor en tiempo real, invirtiendo el ciclo de feedback invisible.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- LÁMINA CONCEPTO -->
+<section id="concepto">
+  <div class="section-header">
+    <div class="section-tag green">03 — Solución</div>
+    <h2 class="section-title">LÁMINA DE CONCEPTO</h2>
+    <p class="section-desc">HappyButton Tecsup — un dispositivo físico de retroalimentación inmediata y anónima que cierra el ciclo entre la experiencia del estudiante y la gestión del campus.</p>
+  </div>
+
+  <div class="concept-layout">
+
+    <!-- MOCKUP DEVICE -->
+    <div class="concept-mockup">
+      <div class="device-label">PROTOTIPO — VISTA FRONTAL</div>
+      <div class="device-frame">
+        <div class="device-title">¿CÓMO ESTUVO EL SERVICIO?</div>
+        <div class="buttons-row">
+          <div class="hw-btn muy-malo">😡</div>
+          <div class="hw-btn malo">😕</div>
+          <div class="hw-btn regular">😐</div>
+          <div class="hw-btn bueno">🙂</div>
+          <div class="hw-btn excelente">😄</div>
+        </div>
+        <div class="device-caption">Toca un botón · Anónimo · &lt;5 segundos</div>
+      </div>
+
+      <div style="margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div style="background: rgba(126,255,138,0.06); border: 1px solid rgba(126,255,138,0.12); border-radius: 8px; padding: 1rem; text-align: center;">
+          <div style="font-family: var(--font-display); font-size: 28px; color: var(--accent3);">100%</div>
+          <div style="font-size: 11px; color: var(--muted); font-family: var(--font-mono);">Anónimo</div>
+        </div>
+        <div style="background: rgba(126,255,138,0.06); border: 1px solid rgba(126,255,138,0.12); border-radius: 8px; padding: 1rem; text-align: center;">
+          <div style="font-family: var(--font-display); font-size: 28px; color: var(--accent3);">24/7</div>
+          <div style="font-size: 11px; color: var(--muted); font-family: var(--font-mono);">En operación</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFO BLOCKS -->
+    <div class="concept-info">
+
+      <div class="info-block">
+        <h4>Propuesta de valor</h4>
+        <p>Un canal de reporte que se adapta a la vida real del estudiante: sin registro, sin espera, sin teléfono. Un toque al salir del baño es suficiente para que el dato llegue a quien puede actuar.</p>
+      </div>
+
+      <div class="info-block">
+        <h4>Problema que resuelve</h4>
+        <ul>
+          <li>Feedback invisible por ausencia de canal accesible</li>
+          <li>Tiempo insuficiente entre clases para reportar</li>
+          <li>Desconfianza en el anonimato del reporte</li>
+          <li>Operación de limpieza sin datos en tiempo real</li>
+        </ul>
+      </div>
+
+      <div class="info-block">
+        <h4>Arquitectura del sistema</h4>
+        <ul>
+          <li>Carcasa diseñada en <strong style="color: var(--white)">Tinkercad</strong> (resistente a humedad)</li>
+          <li>5 botones físicos → microcontrolador <strong style="color: var(--white)">Arduino</strong></li>
+          <li>Transmisión de datos → base de datos centralizada</li>
+          <li>Panel web de monitoreo para supervisores</li>
+        </ul>
+      </div>
+
+      <div class="info-block">
+        <h4>Stack tecnológico</h4>
+        <div class="tech-stack">
+          <span class="tech-pill">Arduino</span>
+          <span class="tech-pill">Tinkercad</span>
+          <span class="tech-pill">MySQL</span>
+          <span class="tech-pill">Dashboard Web</span>
+          <span class="tech-pill">Sensores físicos</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FASES -->
+  <div class="concept-full">
+    <div class="phase-card">
+      <div class="phase-num">01</div>
+      <h4>Captura del dato</h4>
+      <p>El estudiante presiona un botón al salir del servicio higiénico. El Arduino registra el voto con timestamp y código de ubicación.</p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">02</div>
+      <h4>Procesamiento</h4>
+      <p>El sistema valida el voto, previene duplicados en ventanas de 30 segundos y envía el registro a la base de datos central.</p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">03</div>
+      <h4>Acción</h4>
+      <p>El supervisor recibe alertas automáticas cuando la satisfacción cae por debajo del umbral. El personal interviene con información precisa.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">TECSUP C24</div>
+  <p>DISEÑO Y DESARROLLO DE SOFTWARE · RETO 3 · LIMA 2024</p>
+  <p style="margin-top: 6px;">Design Thinking — Etapas 1 y 2 completadas · Prototipo en desarrollo</p>
+</footer>
+
+<script>
+  const links = document.querySelectorAll('.nav-links a');
+  const sections = ['home','ideas','scamper','concepto'];
+
+  function setActive() {
+    const scrollY = window.scrollY + 100;
+    sections.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const top = el.offsetTop;
+      const bottom = top + el.offsetHeight;
+      if (scrollY >= top && scrollY < bottom) {
+        links.forEach(l => l.classList.remove('active'));
+        if (links[i]) links[i].classList.add('active');
+      }
+    });
+  }
+
+  window.addEventListener('scroll', setActive, { passive: true });
+  setActive();
+</script>
+</body>
+</html>
